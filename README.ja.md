@@ -291,7 +291,7 @@ hosts = ["board.example.ts.net"]   # names a reverse proxy here serves the board
 ボード上の設定:
 
 - **Task properties:** タグやコメントなどをオフにすると、ボードで非表示になり、エージェントが受け取る情報からも除かれます。何も削除はされません。
-- **Language:** Board の下で、英語または中国語を選べます。
+- **Language:** Board の下で、英語、簡体字中国語、繁体字中国語を選べます。
 - **Theme:** Board の下で、システム、ライト、ダークを選べます。
 - **What's new:** About の下で、このバージョンのリリースノートを確認できます。
 

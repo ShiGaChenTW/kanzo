@@ -291,7 +291,7 @@ Bu ayarlar her makinede ayrı kalır: `kanzo sync` onları dışarıda bırakır
 Panodaki ayarlar:
 
 - **Görev özellikleri:** etiketler ya da yorumlar gibi birini kapatırsan panoda gizlenir ve ajanlara gönderilenlerin dışında kalır. Hiçbir şey silinmez.
-- **Dil:** Board altında, İngilizce ya da Çince.
+- **Dil:** Board altında, İngilizce, Basitleştirilmiş Çince ya da Geleneksel Çince.
 - **Tema:** Board altında, sistem, açık ya da koyu.
 - **What's new:** About altında, bu sürümün notları.
 

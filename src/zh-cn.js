@@ -225,4 +225,37 @@ const ZH_CN = {
   "Cancel": "取消",
   "OK": "确定",
   "Create": "创建",
+
+  // Header, list view and bulk bar.
+  "Toggle the sidebar": "展开或收起侧边栏",
+  "Use the board as an app of its own": "把看板当作独立应用使用",
+  "Install app": "安装应用",
+  "Show as a list": "以列表显示",
+  "Sort by": "排序方式",
+  "Group by": "分组方式",
+  "Board order": "看板顺序",
+  "Title": "标题",
+  "None": "不分组",
+  "Tag": "标签",
+  "Move to": "移到",
+  "Move to…": "移到…",
+  "Add tags": "添加标签",
+  "Remove tags": "移除标签",
+  "Delete": "删除",
+  "Clear (Esc)": "清除（Esc）",
+  "Clear": "清除",
+
+  // Task panel extras.
+  "Full width": "全宽",
+  "Waits on": "等待",
+  "Waits on {0}": "等待 {0}",
+  "Blocks": "阻塞",
+  "Type to find a task, or api#12": "输入以查找任务，或 api#12",
+
+  // Settings sections.
+  "Sync": "同步",
+  "Changelog": "更新日志",
+  "New features and bug fixes in this version": "此版本的新功能与问题修复",
+  "What's new?": "有什么新功能？",
+  "All releases": "所有版本",
 };

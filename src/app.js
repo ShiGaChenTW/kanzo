@@ -119,12 +119,18 @@ $("#settings-theme").addEventListener("change", (e) => {
 });
 applyTheme();
 
-// The board's language: a saved choice wins, else the browser's. English is the
-// source strings, so it runs with no dictionary at all.
+// The board's languages: the key names the dictionary at /i18n/<key>.js, the
+// tag goes on <html lang>. English is the source strings, so it needs no dictionary.
+const LANGS = { "en": "en", "zh-cn": "zh-CN", "zh-tw": "zh-TW" };
+
+// A saved choice wins, else the browser's. Taiwan, Hong Kong, Macau and any
+// Traditional script get Traditional Chinese; every other Chinese gets Simplified.
 const LANG = (() => {
   const saved = localStorageGet("kanzo.lang");
-  if (saved === "zh-cn" || saved === "en") return saved;
-  return (navigator.language || "").toLowerCase().startsWith("zh") ? "zh-cn" : "en";
+  if (saved && Object.prototype.hasOwnProperty.call(LANGS, saved)) return saved;
+  const browser = (navigator.language || "").toLowerCase();
+  if (!browser.startsWith("zh")) return "en";
+  return /^zh-(tw|hk|mo)\b|hant/.test(browser) ? "zh-tw" : "zh-cn";
 })();
 
 let DICT = null;
@@ -744,7 +750,7 @@ function renderColumns() {
       return col;
     }));
     showCollapsed();
-    $("#bulk-status").replaceChildren(el("option", { value: "", hidden: true }, "Move to…"), ...statuses.map((s) => el("option", { value: s }, s)));
+    $("#bulk-status").replaceChildren(el("option", { value: "", hidden: true }, tr("Move to…")), ...statuses.map((s) => el("option", { value: s }, tr(s))));
   }
 
   // During a drag the DOM is being moved by hand; refresh once it ends.
@@ -1009,7 +1015,7 @@ function urlChip(t) {
 
 // Only on cards, like the URL. Most tasks have no waiting_on at all, to keep the board's reply small.
 function waitChip(t) {
-  return t.waiting_on ? el("span", { class: "waits" }, icon("waits"), `Waits on ${t.waiting_on.map((id) => `#${id}`).join(", ")}`) : null;
+  return t.waiting_on ? el("span", { class: "waits" }, icon("waits"), tr("Waits on {0}", t.waiting_on.map((id) => `#${id}`).join(", "))) : null;
 }
 
 // A board on an older version sends no hidden_properties.
@@ -1397,8 +1403,8 @@ async function refreshTask() {
   showDesc();
   const status = $("#p-status");
   const statuses = state.board ? state.board.statuses : [task.status];
-  status.replaceChildren(...statuses.map((s) => el("option", { value: s }, s)));
-  if (!statuses.includes(task.status)) status.append(el("option", { value: task.status }, task.status));
+  status.replaceChildren(...statuses.map((s) => el("option", { value: s }, tr(s))));
+  if (!statuses.includes(task.status)) status.append(el("option", { value: task.status }, tr(task.status)));
   status.value = task.status;
   $("#p-human").checked = task.human;
   $("#p-waits-links").replaceChildren(...waits_on.map(taskLink));
@@ -2216,7 +2222,8 @@ $('.settings-pane[data-section="board"]').append(...["Description", "Tags", "URL
   const pane = $('.settings-pane[data-section="board"]');
   const choose = el("select", { class: "field", style: "width:auto", "aria-label": tr("Language"),
                                 onchange: (e) => { localStorageSet("kanzo.lang", e.target.value); location.reload(); } },
-    el("option", { value: "en" }, "English"), el("option", { value: "zh-cn" }, "中文"));
+    el("option", { value: "en" }, "English"), el("option", { value: "zh-cn" }, "简体中文"),
+    el("option", { value: "zh-tw" }, "繁體中文"));
   choose.value = LANG;
   pane.insertBefore(el("label", { class: "setting" },
     el("span", { class: "text" }, tr("Language"), el("span", {}, tr("The language of the board's interface"))), choose),
@@ -2332,7 +2339,11 @@ function loadDictionary() {
   if (LANG === "en") return Promise.resolve();
   return new Promise((resolve) => {
     const script = el("script", { src: `/i18n/${LANG}.js` });
-    script.addEventListener("load", () => { try { DICT = ZH_CN; } catch { DICT = null; } resolve(); });
+    // Each dictionary file declares one const; a file that failed to run leaves it undeclared.
+    script.addEventListener("load", () => {
+      try { DICT = LANG === "zh-tw" ? ZH_TW : ZH_CN; } catch { DICT = null; }
+      resolve();
+    });
     script.addEventListener("error", () => resolve());
     document.head.append(script);
   });
@@ -2343,7 +2354,7 @@ function loadDictionary() {
 // the board's dynamic parts are still empty, so no task content is touched.
 function walkStatic() {
   if (!DICT) return;
-  document.documentElement.lang = LANG === "zh-cn" ? "zh-CN" : "en";
+  document.documentElement.lang = LANGS[LANG];
   for (const node of document.body.querySelectorAll("*")) {
     for (const attr of ["title", "aria-label", "placeholder"]) {
       const value = node.getAttribute(attr);
